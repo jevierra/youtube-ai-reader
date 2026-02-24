@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Output artifacts
+transcripts/
+watch-*/
+*.mp4
+*.mkv
+*.webm
+
+# OS
+.DS_Store
+Thumbs.db

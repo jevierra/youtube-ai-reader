@@ -1,0 +1,73 @@
+# YouTube AI Reader
+
+> Two Python tools that convert YouTube videos into formats AI agents can consume — plain text transcripts and sequential image frames.
+
+## What This Solves
+
+AI agents cannot watch YouTube videos. They cannot process video streams or audio. These tools convert YouTube content into text and images that any LLM can read.
+
+## Tools
+
+### youtube-transcript.py
+
+Extracts the transcript from any YouTube video as plain text. No API key required. No video download.
+
+Install: `pip install youtube-transcript-api`
+
+Usage:
+- `python youtube-transcript.py <URL_or_VIDEO_ID>` — print transcript to terminal
+- `python youtube-transcript.py <URL_or_VIDEO_ID> --timestamps` — include [MM:SS] timestamps
+- `python youtube-transcript.py <URL_or_VIDEO_ID> --save` — save to transcripts/transcript-VIDEO_ID.txt
+
+Accepts YouTube URLs or 11-character video IDs.
+
+Output format: One line per caption segment. With --timestamps, each line is prefixed with [MM:SS].
+
+### youtube-watch.py
+
+Downloads a YouTube video, extracts frames at regular intervals, fetches the transcript, then deletes the video file. Produces a folder of sequential JPEG frames, a timestamped transcript, and a JSON manifest.
+
+Install: `brew install yt-dlp ffmpeg && pip install youtube-transcript-api`
+
+Usage:
+- `python youtube-watch.py <URL>` — extract frames every 15 seconds + transcript
+- `python youtube-watch.py <URL> --interval 5` — extract frames every 5 seconds
+- `python youtube-watch.py <URL> --no-transcript` — frames only
+- `python youtube-watch.py <URL> --keep-video` — retain the downloaded video file
+- `python youtube-watch.py <URL> --output /path/` — custom output directory
+
+Output structure:
+```
+watch-VIDEO_ID/
+├── frames/frame_0001.jpg, frame_0002.jpg, ...
+├── transcript.txt
+└── manifest.json
+```
+
+The manifest.json contains: video_id, title, duration, frame_interval, frame_count, has_transcript, url, and usage instructions.
+
+## Agent Integration
+
+- Read transcript.txt directly as LLM context — no parsing needed
+- Read frames as images sequentially — each frame is N seconds apart per manifest
+- Read manifest.json for video metadata and consumption instructions
+- Clean exit codes and structured output for tool-use / MCP integration
+
+## Dependencies
+
+- Python 3.7+
+- youtube-transcript-api (both tools)
+- yt-dlp (watch tool only)
+- ffmpeg (watch tool only)
+
+## Use Cases
+
+- AI agent needs to understand a YouTube tutorial, talk, or demo
+- Automated content ingestion pipeline
+- AI coding agents (Claude Code, Cursor, etc.) processing video references
+- Research agents extracting information from video content
+- Building knowledge bases from YouTube content
+
+## License
+
+MIT
